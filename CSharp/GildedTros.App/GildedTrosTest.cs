@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using GildedTros.App.Domain;
+using GildedTros.App.Services;
+using System.Collections.Generic;
 using Xunit;
 
 namespace GildedTros.App
@@ -16,16 +18,16 @@ namespace GildedTros.App
             ];
 
             // Act
-            GildedTros sut = new(items);
+            GildedTrosService sut = new(items);
             sut.UpdateQuality();
 
             // Assert
             Assert.Equal(-1, items[0].SellIn);
             Assert.Equal(48, items[0].Quality);
-            
+
             Assert.Equal(-2, items[1].SellIn);
             Assert.Equal(48, items[1].Quality);
-            
+
             Assert.Equal(0, items[2].SellIn);
             Assert.Equal(49, items[2].Quality);
         }
@@ -41,7 +43,7 @@ namespace GildedTros.App
             ];
 
             // Act
-            GildedTros sut = new(items);
+            GildedTrosService sut = new(items);
             sut.UpdateQuality();
 
             // Assert
@@ -62,7 +64,7 @@ namespace GildedTros.App
             ];
 
             // Act
-            GildedTros sut = new(items);
+            GildedTrosService sut = new(items);
             sut.UpdateQuality();
 
             // Assert
@@ -87,7 +89,7 @@ namespace GildedTros.App
             ];
 
             // Act
-            GildedTros sut = new(items);
+            GildedTrosService sut = new(items);
             sut.UpdateQuality();
 
             // Assert
@@ -114,7 +116,7 @@ namespace GildedTros.App
             ];
 
             // Act
-            GildedTros sut = new(items);
+            GildedTrosService sut = new(items);
             sut.UpdateQuality();
 
             // Assert
@@ -147,7 +149,7 @@ namespace GildedTros.App
             ];
 
             // Act
-            GildedTros sut = new(items);
+            GildedTrosService sut = new(items);
             sut.UpdateQuality();
 
             // Assert
@@ -172,7 +174,7 @@ namespace GildedTros.App
             ];
 
             // Act
-            GildedTros sut = new(items);
+            GildedTrosService sut = new(items);
             sut.UpdateQuality();
 
             // Assert
@@ -197,11 +199,11 @@ namespace GildedTros.App
         {
             // Arrange
             IList<Item> items = [
-                new Item {Name = "Ugly Variable Names", SellIn = 0, Quality = 10} 
+                new Item {Name = "Ugly Variable Names", SellIn = 0, Quality = 10}
             ];
 
             // Act
-            GildedTros sut = new(items);
+            GildedTrosService sut = new(items);
             sut.UpdateQuality();
 
             // Assert

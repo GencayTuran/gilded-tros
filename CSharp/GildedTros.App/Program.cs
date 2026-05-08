@@ -1,4 +1,6 @@
-﻿using System;
+﻿using GildedTros.App.Domain;
+using GildedTros.App.Services;
+using System;
 using System.Collections.Generic;
 
 namespace GildedTros.App
@@ -24,7 +26,7 @@ namespace GildedTros.App
                 new Item {Name = "Ugly Variable Names", SellIn = 3, Quality = 6}
             };
 
-            var app = new GildedTros(Items);
+            var app = new GildedTrosService(Items);
 
 
             for (var i = 0; i < 31; i++)
