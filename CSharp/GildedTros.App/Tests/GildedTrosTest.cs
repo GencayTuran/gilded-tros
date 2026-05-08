@@ -3,12 +3,12 @@ using GildedTros.App.Services;
 using System.Collections.Generic;
 using Xunit;
 
-namespace GildedTros.App
+namespace GildedTros.App.Tests
 {
     public class GildedTrosTest
     {
         [Fact]
-        public void UpdateQuality_degrades_quality_twice_as_fast_when_sellin_date_has_passed()
+        public void ProcessItems_degrades_quality_twice_as_fast_when_sellin_date_has_passed()
         {
             // Arrange
             IList<Item> items = [
@@ -19,7 +19,7 @@ namespace GildedTros.App
 
             // Act
             GildedTrosService sut = new(items);
-            sut.UpdateQuality();
+            sut.ProcessItems();
 
             // Assert
             Assert.Equal(-1, items[0].SellIn);
@@ -33,7 +33,7 @@ namespace GildedTros.App
         }
 
         [Fact]
-        public void UpdateQuality_cannot_set_quality_to_negative()
+        public void ProcessItems_cannot_set_quality_to_negative()
         {
             // Arrange
             IList<Item> items = [
@@ -44,7 +44,7 @@ namespace GildedTros.App
 
             // Act
             GildedTrosService sut = new(items);
-            sut.UpdateQuality();
+            sut.ProcessItems();
 
             // Assert
             Assert.Equal(-1, items[0].SellIn);
@@ -54,18 +54,23 @@ namespace GildedTros.App
             Assert.Equal(0, items[1].Quality);
         }
 
+        /// <summary>
+        /// Tests if ProcessItems increases maturing items their quality.
+        /// Note that maturing items which are past the SellIn period are maturing twice as fast.
+        /// </summary>
         [Fact]
-        public void UpdateQuality_increases_maturing_items_in_quality()
+        public void ProcessItems_increases_maturing_items_in_quality()
         {
             // Arrange
             IList<Item> items = [
                 new Item { Name = "foo0", SellIn = 10, Quality = 10 },
                 new Item { Name = "Good Wine", SellIn = 10, Quality = 10 },
+                new Item { Name = "Good Wine", SellIn = -5, Quality = 1 },
             ];
 
             // Act
             GildedTrosService sut = new(items);
-            sut.UpdateQuality();
+            sut.ProcessItems();
 
             // Assert
             // non-maturing item
@@ -75,22 +80,27 @@ namespace GildedTros.App
             // maturing item
             Assert.Equal(9, items[1].SellIn);
             Assert.Equal(11, items[1].Quality);
+
+            // matruing item past SellIn period
+            Assert.Equal(-6, items[2].SellIn);
+            Assert.Equal(3, items[2].Quality);
         }
 
 
         [Fact]
-        public void UpdateQuality_never_increases_quality_over_50()
+        public void ProcessItems_never_increases_quality_over_50()
         {
             // Arrange
             IList<Item> items = [
                 new Item { Name = "Good Wine", SellIn = 5, Quality = 50 },
                 new Item { Name = "Backstage passes for Re:factor", SellIn = 10, Quality = 50 },
                 new Item { Name = "Backstage passes for Re:factor", SellIn = 5, Quality = 50 },
+                new Item { Name = "Backstage passes for Re:factor", SellIn = 15, Quality = 90 },
             ];
 
             // Act
             GildedTrosService sut = new(items);
-            sut.UpdateQuality();
+            sut.ProcessItems();
 
             // Assert
             Assert.Equal(4, items[0].SellIn);
@@ -101,34 +111,61 @@ namespace GildedTros.App
 
             Assert.Equal(4, items[2].SellIn);
             Assert.Equal(50, items[2].Quality);
+
+            Assert.Equal(14, items[3].SellIn);
+            Assert.Equal(50, items[3].Quality);
         }
 
         /// <summary>
-        /// Tests if UpdateQuality ignores legendary items, because they do not increase or decrease in quality and do not have to be sold.
+        /// Tests if ProcessItems ignores legendary items because they do not have to be sold.
+        /// Keep in mind that legendary items always have Quality 80
         /// </summary>
         [Fact]
-        public void UpdateQuality_ignores_legendary_items()
+        public void ProcessItems_ignores_legendary_items_their_sellin_period()
         {
             // Arrange
             IList<Item> items = [
                 new Item {Name = "B-DAWG Keychain", SellIn = 0, Quality = 80},
-                new Item {Name = "B-DAWG Keychain", SellIn = -1, Quality = 80},
+                new Item {Name = "B-DAWG Keychain", SellIn = -1, Quality = 49},
+                new Item {Name = "B-DAWG Keychain", SellIn = -37, Quality = 100},
             ];
 
             // Act
             GildedTrosService sut = new(items);
-            sut.UpdateQuality();
+            sut.ProcessItems();
 
             // Assert
             Assert.Equal(0, items[0].SellIn);
-            Assert.Equal(80, items[0].Quality);
-
             Assert.Equal(-1, items[1].SellIn);
+            Assert.Equal(-37, items[2].SellIn);
+        }
+
+
+        /// <summary>
+        /// Tests if ProcessItems ignores legendary items because legendary items always have Quality 80
+        /// </summary>
+        [Fact]
+        public void ProcessItems_ensures__legendary_items_always_have_quality_80()
+        {
+            // Arrange
+            IList<Item> items = [
+                new Item {Name = "B-DAWG Keychain", SellIn = 0, Quality = 80},
+                new Item {Name = "B-DAWG Keychain", SellIn = -1, Quality = 49},
+                new Item {Name = "B-DAWG Keychain", SellIn = -37, Quality = 100},
+            ];
+
+            // Act
+            GildedTrosService sut = new(items);
+            sut.ProcessItems();
+
+            // Assert
+            Assert.Equal(80, items[0].Quality);
             Assert.Equal(80, items[1].Quality);
+            Assert.Equal(80, items[2].Quality);
         }
 
         /// <summary>
-        /// "Backstage passes" for very interesting conferences increases in Quality as its SellIn value approaches;
+        /// Tickets for very interesting conferences increases in Quality as its SellIn value approaches;
         /// <list type="bullet">
         ///     <item>
         ///         Quality increases by 2 when there are 10 days or less and by 3 when there are 5 days or less but
@@ -139,7 +176,7 @@ namespace GildedTros.App
         /// </list>
         /// </summary>
         [Fact]
-        public void UpdateQuality_increases_quality_more_as_sellin_value_approaches()
+        public void ProcessItems_increases_quality_of_tickets_more_as_sellin_value_approaches()
         {
             // Arrange
             IList<Item> items = [
@@ -150,7 +187,7 @@ namespace GildedTros.App
 
             // Act
             GildedTrosService sut = new(items);
-            sut.UpdateQuality();
+            sut.ProcessItems();
 
             // Assert
             Assert.Equal(9, items[0].SellIn);
@@ -164,7 +201,7 @@ namespace GildedTros.App
         }
 
         [Fact]
-        public void UpdateQuality_decreases_smelly_items_quality_twice_as_fast()
+        public void ProcessItems_decreases_smelly_items_quality_twice_as_fast()
         {
             // Arrange
             IList<Item> items = [
@@ -175,7 +212,7 @@ namespace GildedTros.App
 
             // Act
             GildedTrosService sut = new(items);
-            sut.UpdateQuality();
+            sut.ProcessItems();
 
             // Assert
             Assert.Equal(9, items[0].SellIn);
@@ -189,13 +226,13 @@ namespace GildedTros.App
         }
 
         /// <summary>
-        /// Tests if UpdateQuality decreases smelly items which have exceeded the SellIn value and thus degrading four times faster.
+        /// Tests if ProcessItems decreases smelly items which have exceeded the SellIn value and thus degrading four times faster.
         /// <para>
         /// Further explanation: twice due to being a smelly item and twice due to exceeding SellIn value = -4 decrease 
         /// </para>
         /// </summary>
         [Fact]
-        public void UpdateQuality_decreases_smelly_items_past_selldate_quality_four_times_as_faster()
+        public void ProcessItems_decreases_smelly_items_past_selldate_quality_four_times_as_faster()
         {
             // Arrange
             IList<Item> items = [
@@ -204,7 +241,7 @@ namespace GildedTros.App
 
             // Act
             GildedTrosService sut = new(items);
-            sut.UpdateQuality();
+            sut.ProcessItems();
 
             // Assert
             Assert.Equal(-1, items[0].SellIn);

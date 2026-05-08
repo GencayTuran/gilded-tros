@@ -1,16 +1,24 @@
-﻿using GildedTros.App.Domain;
-using GildedTros.App.Interfaces;
+﻿using GildedTros.App.Abstractions;
+using GildedTros.App.Domain;
 using System;
+using System.Linq;
 
 namespace GildedTros.App.ItemStrategies
 {
-    internal class TicketStrategy(Item item) : IUpdateStrategy
+    internal class TicketStrategy(Item item) : StrategyBase(item)
     {
         private readonly Item _item = item;
 
-        public void Update()
+        internal override void UpdateQuality()
         {
-            throw new NotImplementedException();
+            _item.Quality = _item.SellIn switch
+            {
+                <= 0 => 0,
+                <= 5 => _item.Quality + 3,
+                <= 10 => _item.Quality + 2,
+                _ => _item.Quality++
+            };
+
         }
     }
 }

@@ -1,107 +1,40 @@
-﻿using GildedTros.App.Domain;
+﻿using GildedTros.App.Abstractions;
+using GildedTros.App.Domain;
+using GildedTros.App.Enums;
+using GildedTros.App.Helpers;
+using GildedTros.App.ItemStrategies;
 using System.Collections.Generic;
 
 namespace GildedTros.App.Services
 {
-    public class GildedTrosService
+    public class GildedTrosService(IList<Item> items)
     {
-        private readonly IList<Item> _items;
+        private readonly IList<Item> _items = items;
 
-        public GildedTrosService(IList<Item> Items)
+        public void ProcessItems()
         {
-            _items = Items;
-        }
-
-        //public void UpdateQuality()
-        //{
-        //    for (var i = 0; i < Items.Count; i++)
-        //    {
-        //        if (Items[i].Name != "Good Wine" 
-        //            && Items[i].Name != "Backstage passes for Re:factor"
-        //            && Items[i].Name != "Backstage passes for HAXX")
-        //        {
-        //            if (Items[i].Quality > 0)
-        //            {
-        //                if (Items[i].Name != "B-DAWG Keychain")
-        //                {
-        //                    Items[i].Quality = Items[i].Quality - 1;
-        //                }
-        //            }
-        //        }
-        //        else
-        //        {
-        //            if (Items[i].Quality < 50)
-        //            {
-        //                Items[i].Quality = Items[i].Quality + 1;
-
-        //                if (Items[i].Name == "Backstage passes for Re:factor"
-        //                || Items[i].Name == "Backstage passes for HAXX")
-        //                {
-        //                    if (Items[i].SellIn < 11)
-        //                    {
-        //                        if (Items[i].Quality < 50)
-        //                        {
-        //                            Items[i].Quality = Items[i].Quality + 1;
-        //                        }
-        //                    }
-
-        //                    if (Items[i].SellIn < 6)
-        //                    {
-        //                        if (Items[i].Quality < 50)
-        //                        {
-        //                            Items[i].Quality = Items[i].Quality + 1;
-        //                        }
-        //                    }
-        //                }
-        //            }
-        //        }
-
-        //        if (Items[i].Name != "B-DAWG Keychain")
-        //        {
-        //            Items[i].SellIn = Items[i].SellIn - 1;
-        //        }
-
-        //        if (Items[i].SellIn < 0)
-        //        {
-        //            if (Items[i].Name != "Good Wine")
-        //            {
-        //                if (Items[i].Name != "Backstage passes for Re:factor"
-        //                    && Items[i].Name != "Backstage passes for HAXX")
-        //                {
-        //                    if (Items[i].Quality > 0)
-        //                    {
-        //                        if (Items[i].Name != "B-DAWG Keychain")
-        //                        {
-        //                            Items[i].Quality = Items[i].Quality - 1;
-        //                        }
-        //                    }
-        //                }
-        //                else
-        //                {
-        //                    Items[i].Quality = Items[i].Quality - Items[i].Quality;
-        //                }
-        //            }
-        //            else
-        //            {
-        //                if (Items[i].Quality < 50)
-        //                {
-        //                    Items[i].Quality = Items[i].Quality + 1;
-        //                }
-        //            }
-        //        }
-        //    }
-        //}
-
-        public void UpdateQuality()
-        {
-            foreach (var item in _items)
+            foreach (Item item in _items)
             {
+                ItemType itemType = ItemClassifier.Classify(item);
 
+                StrategyBase strategy = AssignStrategy(item, itemType);
+                strategy.UpdateQuality();
+                strategy.NormalizeQuality();
+                strategy.ReduceSellInDays(1);
             }
         }
 
-
-
-        private bool SellDateHasPassed(int sellIn) => sellIn <= 0;
+        private static StrategyBase AssignStrategy(Item item, ItemType itemType)
+        {
+            return itemType switch
+            {
+                ItemType.Normal => new NormalStrategy(item),
+                ItemType.Maturing => new MaturingStrategy(item),
+                ItemType.Legendary => new LegendaryStrategy(item),
+                ItemType.Ticket => new TicketStrategy(item),
+                ItemType.Smelly => new SmellyStrategy(item),
+                _ => new NormalStrategy(item)
+            };
+        }
     }
 }

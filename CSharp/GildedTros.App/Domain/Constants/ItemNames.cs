@@ -1,4 +1,4 @@
-﻿namespace GildedTros.App
+﻿namespace GildedTros.App.Domain.Constants
 {
     internal static class ItemNames
     {
