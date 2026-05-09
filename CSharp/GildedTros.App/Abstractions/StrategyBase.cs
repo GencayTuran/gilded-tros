@@ -14,11 +14,11 @@ namespace GildedTros.App.Abstractions
             _item.Quality = _item.Quality > 50 ? 50 : _item.Quality;
         }
 
-        internal protected virtual void ReduceSellInDays(int days)
+        internal virtual void ReduceSellInDays(int days)
         {
             _item.SellIn -= days;
         }
 
-        internal protected bool SellDateHasPassed() => _item.SellIn <= 0;
+        internal bool SellDateHasPassed() => _item.SellIn <= 0;
     }
 }

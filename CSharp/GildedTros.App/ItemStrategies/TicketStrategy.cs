@@ -1,7 +1,5 @@
 ﻿using GildedTros.App.Abstractions;
 using GildedTros.App.Domain;
-using System;
-using System.Linq;
 
 namespace GildedTros.App.ItemStrategies
 {

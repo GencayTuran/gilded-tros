@@ -17,7 +17,7 @@ namespace GildedTros.App.ItemStrategies
             // skip on legendary items
         }
 
-        protected internal override void ReduceSellInDays(int days)
+        internal override void ReduceSellInDays(int days)
         {
             // skip on legendary items
         }
